@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>คิดค่าเล่นแบดมินตัน</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #e6f4f1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #ea580c;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 16px 14px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      padding: 20px 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.22);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .unit {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      height: 50px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input[type="number"] {
+      padding: 0 54px 0 14px;
+    }
+
+    input[type="text"] {
+      height: 46px;
+      padding: 0 14px;
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .suffix {
+      position: absolute;
+      right: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper-btn {
+      width: 56px;
+      height: 56px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 1.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.95);
+      background: #ccebe5;
+    }
+
+    .player-count-box {
+      flex: 1;
+      text-align: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .player-count-box .num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .player-count-box .txt {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-index {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .player-share {
+      min-width: 74px;
+      text-align: right;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .summary-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid var(--primary);
+    }
+
+    .per-person {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .per-person .label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .per-person .amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .breakdown {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+      font-size: 0.92rem;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .breakdown-row strong {
+      color: var(--text);
+    }
+
+    .rounding-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .btn-copy {
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-reset {
+      height: 50px;
+      padding: 0 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>🏸 คิดค่าเล่นแบดมินตัน</h1>
+      <p>คำนวณอัตโนมัติ • ใส่ชื่อและหารเท่าตามจำนวนคน</p>
+    </header>
+
+    <section class="card">
+      <div class="field">
+        <label for="courtFee">ค่าคอร์ท <span class="unit">ต่อชั่วโมง</span></label>
+        <div class="input-wrap">
+          <input type="number" id="courtFee" inputmode="decimal" min="0" step="10" value="160" />
+          <span class="suffix">บาท</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hours">ชั่วโมงการเล่น</label>
+        <div class="input-wrap">
+          <input type="number" id="hours" inputmode="decimal" min="0" step="0.5" value="2" />
+          <span class="suffix">ชม.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="shuttleFee">ค่าลูกแบด <span class="unit">รวมทั้งหมด</span></label>
+        <div class="input-wrap">
+          <input type="number" id="shuttleFee" inputmode="decimal" min="0" step="10" value="240" />
+          <span class="suffix">บาท</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>จำนวนคน</label>
+        <div class="stepper-row">
+          <button type="button" class="stepper-btn" id="minusBtn" aria-label="ลดจำนวนคน">−</button>
+          <div class="player-count-box">
+            <div class="num" id="playerCount">8</div>
+            <div class="txt">คน</div>
+          </div>
+          <button type="button" class="stepper-btn" id="plusBtn" aria-label="เพิ่มจำนวนคน">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <span>รายชื่อผู้เล่น</span>
+        <span class="unit" id="playerCountLabel">8 คน</span>
+      </div>
+      <div class="players-list" id="playersList"></div>
+    </section>
+
+    <section class="summary-card">
+      <div class="per-person">
+        <span class="label">จ่ายต่อคน</span>
+        <span class="amount" id="perPerson">0 ฿</span>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span>ค่าคอร์ทรวม (ค่าคอร์ท × ชม.)</span>
+          <strong id="totalCourt">0 บาท</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>ค่าลูกรวม</span>
+          <strong id="totalShuttle">0 บาท</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>ยอดรวมทั้งหมด</span>
+          <strong id="grandTotal">0 บาท</strong>
+        </div>
+      </div>
+
+      <div class="rounding-row">
+        <button type="button" class="chip active" data-round="exact">ทศนิยมจริง</button>
+        <button type="button" class="chip" data-round="ceil1">ปัดขึ้น 1 บาท</button>
+        <button type="button" class="chip" data-round="ceil10">ปัดขึ้น 10 บาท</button>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn-copy" id="copyBtn">📋 คัดลอกสรุปส่ง LINE</button>
+      <button type="button" class="btn-reset" id="resetBtn">รีเซ็ต</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script>
+    const courtFeeEl = document.getElementById("courtFee");
+    const hoursEl = document.getElementById("hours");
+    const shuttleFeeEl = document.getElementById("shuttleFee");
+    const playerCountEl = document.getElementById("playerCount");
+    const playerCountLabelEl = document.getElementById("playerCountLabel");
+    const playersListEl = document.getElementById("playersList");
+    const minusBtn = document.getElementById("minusBtn");
+    const plusBtn = document.getElementById("plusBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const toastEl = document.getElementById("toast");
+
+    const perPersonEl = document.getElementById("perPerson");
+    const totalCourtEl = document.getElementById("totalCourt");
+    const totalShuttleEl = document.getElementById("totalShuttle");
+    const grandTotalEl = document.getElementById("grandTotal");
+    const chips = document.querySelectorAll(".chip");
+
+    const DEFAULT_PLAYERS = 8;
+    let playerNames = Array.from({ length: DEFAULT_PLAYERS }, () => "");
+    let roundMode = "exact";
+
+    function formatMoney(num) {
+      return new Intl.NumberFormat("th-TH", {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(num);
+    }
+
+    function applyRounding(amount) {
+      if (roundMode === "ceil1") return Math.ceil(amount);
+      if (roundMode === "ceil10") return Math.ceil(amount / 10) * 10;
+      return Math.round(amount * 100) / 100;
+    }
+
+    function renderPlayers(perPerson) {
+      playerCountEl.textContent = playerNames.length;
+      playerCountLabelEl.textContent = `${playerNames.length} คน`;
+
+      playersListEl.innerHTML = "";
+      playerNames.forEach((name, index) => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+
+        const idx = document.createElement("span");
+        idx.className = "player-index";
+        idx.textContent = `${index + 1}.`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `ชื่อคนที่ ${index + 1}`;
+        input.value = name;
+        input.setAttribute("aria-label", `ชื่อคนที่ ${index + 1}`);
+        input.addEventListener("input", (e) => {
+          playerNames[index] = e.target.value;
+        });
+
+        const share = document.createElement("span");
+        share.className = "player-share";
+        share.textContent = `${formatMoney(perPerson)} ฿`;
+
+        row.append(idx, input, share);
+        playersListEl.appendChild(row);
+      });
+    }
+
+    function updateSharesOnly(perPerson) {
+      const shares = playersListEl.querySelectorAll(".player-share");
+      shares.forEach((el) => {
+        el.textContent = `${formatMoney(perPerson)} ฿`;
+      });
+    }
+
+    function calculate(rebuildList = false) {
+      const players = playerNames.length;
+      const courtRate = Math.max(0, parseFloat(courtFeeEl.value) || 0);
+      const hours = Math.max(0, parseFloat(hoursEl.value) || 0);
+      const shuttle = Math.max(0, parseFloat(shuttleFeeEl.value) || 0);
+
+      const totalCourt = courtRate * hours;
+      const grandTotal = totalCourt + shuttle;
+      const rawPerPerson = players > 0 ? grandTotal / players : 0;
+      const perPerson = applyRounding(rawPerPerson);
+
+      totalCourtEl.textContent = `${formatMoney(totalCourt)} บาท`;
+      totalShuttleEl.textContent = `${formatMoney(shuttle)} บาท`;
+      grandTotalEl.textContent = `${formatMoney(grandTotal)} บาท`;
+      perPersonEl.textContent = `${formatMoney(perPerson)} ฿`;
+
+      if (rebuildList || playersListEl.children.length !== players) {
+        renderPlayers(perPerson);
+      } else {
+        updateSharesOnly(perPerson);
+      }
+
+      return { courtRate, hours, shuttle, totalCourt, grandTotal, perPerson, players };
+    }
+
+    minusBtn.addEventListener("click", () => {
+      if (playerNames.length > 1) {
+        playerNames.pop();
+        calculate(true);
+      }
+    });
+
+    plusBtn.addEventListener("click", () => {
+      playerNames.push("");
+      calculate(true);
+    });
+
+    [courtFeeEl, hoursEl, shuttleFeeEl].forEach((input) => {
+      input.addEventListener("input", () => calculate(false));
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        roundMode = chip.dataset.round;
+        calculate(false);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      courtFeeEl.value = 160;
+      hoursEl.value = 2;
+      shuttleFeeEl.value = 240;
+      playerNames = Array.from({ length: DEFAULT_PLAYERS }, () => "");
+      roundMode = "exact";
+      chips.forEach((c) => c.classList.toggle("active", c.dataset.round === "exact"));
+      toastEl.textContent = "";
+      calculate(true);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const data = calculate(false);
+      const memberLines = playerNames.map((name, i) => {
+        const displayName = name.trim() || `คนที่ ${i + 1}`;
+        return `${i + 1}. ${displayName} — ${formatMoney(data.perPerson)} บาท`;
+      });
+
+      const text = [
+        "🏸 สรุปค่าเล่นแบดมินตัน",
+        `• ค่าคอร์ท: ${formatMoney(data.courtRate)} บาท/ชม. × ${data.hours} ชม. = ${formatMoney(data.totalCourt)} บาท`,
+        `• ค่าลูก: ${formatMoney(data.shuttle)} บาท`,
+        `• ยอดรวม: ${formatMoney(data.grandTotal)} บาท`,
+        `• จำนวนคน: ${data.players} คน`,
+        "",
+        ...memberLines
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        toastEl.textContent = "คัดลอกรายชื่อและยอดเงินเรียบร้อยแล้ว";
+      } catch {
+        toastEl.textContent = "ไม่สามารถคัดลอกอัตโนมัติได้";
+      }
+      setTimeout(() => (toastEl.textContent = ""), 2200);
+    });
+
+    calculate(true);
+  </script>
+</body>
+</html>
